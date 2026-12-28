@@ -36,7 +36,7 @@ button{cursor:pointer;transition:border-color .2s,transform .1s}button:active{tr
 </style>
 <header class="wrap mast"><a class="logo" href="#home"><small>AUTO NEWS NETWORK</small>SOCIAL KOREA <i>JOURNAL</i></a></header>
 <div class="navbar"><div class="wrap"><nav id="nav"></nav></div></div>
-<div class="wrap bar"><span id="today"></span><span class="tag">최신 기사</span><a id="tick" href="#home"></a><button id="prev" aria-label="이전 기사">‹</button><button id="next" aria-label="다음 기사">›</button><input id="q" type="search" placeholder="검색" aria-label="기사 검색"><button id="theme">다크</button></div>
+<div class="wrap bar"><span id="today"></span><span class="tag">최신 기사</span><a id="tick" href="#home"></a><button id="prev" aria-label="이전 기사">‹</button><button id="next" aria-label="다음 기사">›</button><input id="q" type="search" placeholder="검색" aria-label="기사 검색"><button id="topshare" aria-label="현재 페이지 공유">공유</button><button id="theme">다크</button></div>
 
 <style>
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:45px;padding-top:28px;padding-bottom:60px}
@@ -59,7 +59,7 @@ article h1{font-size:clamp(22px,3vw,28px);line-height:1.4;margin:8px 0}
 article .pic{margin:18px 0 6px}
 article p{margin:16px 0}article h3{margin:26px 0 0;font-size:17px}
 article li{margin:0 0 8px 20px}
-.share{display:flex;gap:8px;margin:14px 0}
+.share{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}button:hover{border-color:var(--acc)}.share .pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .src{display:block;border-left:3px solid var(--acc);background:var(--soft);padding:12px 16px;margin-top:24px}
 .src u{color:var(--acc)}
 aside a{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -157,7 +157,7 @@ function render(){
   $('nav').innerHTML=Object.entries(cats).map(([k,v])=>`<a href="#${k}" class="${!q&&(k===h||art&&art.c===k)?'on':''}">${v}</a>`).join('');
   let out;
   if(art){
-    out=`<article><span class="chip">${cats[art.c]}</span><h1>${art.t}</h1><p class="meta">${art.by||'Social Korea Journal 편집부'} · ${art.d||'학습 자료'}</p><div class="share"><button id="copy">제목 복사</button><button id="big">글자 크게</button></div>${pic(art)}${credit(art)?`<p class="meta">${credit(art)}</p>`:''}<p><b>${art.s}</b></p>${art.body?art.body.map(x=>`${x[0]?`<h3>${x[0]}</h3>`:''}<p>${x[1]}</p>`).join(''):`<h3>${art.url?'핵심 요약':'정비 포인트'}</h3><ul>${art.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`}${art.url?`<a class="src" href="${art.url}" target="_blank" rel="noopener">출처: ${art.src} <u>원문 보기 »</u></a>`:art.note?`<p class="meta">${art.note}</p>`:art.body?'<p class="meta">AI가 창작한 칼럼입니다. 사례의 인원과 지지율은 설명을 위한 가정입니다.</p>':'<p class="meta">AI가 정리한 학습 자료입니다. 작업 전에는 차량 정비지침서를 확인하세요.</p>'}</article>${art.c==='social'?'':`<div class="sec">관련 기사</div>${grid(A.filter(a=>a.id!==art.id&&a.c!=='social'&&(a.c==='note')===(art.c==='note')).slice(0,3))}`}`;
+    out=`<article><span class="chip">${cats[art.c]}</span><h1>${art.t}</h1><p class="meta">${art.by||'Social Korea Journal 편집부'} · ${art.d||'학습 자료'}</p><div class="share"><button id="sharebtn" class="pri">공유하기</button><button id="copylink">링크 복사</button><button id="copy">제목 복사</button><button id="big">글자 크게</button></div>${pic(art)}${credit(art)?`<p class="meta">${credit(art)}</p>`:''}<p><b>${art.s}</b></p>${art.body?art.body.map(x=>`${x[0]?`<h3>${x[0]}</h3>`:''}<p>${x[1]}</p>`).join(''):`<h3>${art.url?'핵심 요약':'정비 포인트'}</h3><ul>${art.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`}${art.url?`<a class="src" href="${art.url}" target="_blank" rel="noopener">출처: ${art.src} <u>원문 보기 »</u></a>`:art.note?`<p class="meta">${art.note}</p>`:art.body?'<p class="meta">AI가 창작한 칼럼입니다. 사례의 인원과 지지율은 설명을 위한 가정입니다.</p>':'<p class="meta">AI가 정리한 학습 자료입니다. 작업 전에는 차량 정비지침서를 확인하세요.</p>'}</article>${art.c==='social'?'':`<div class="sec">관련 기사</div>${grid(A.filter(a=>a.id!==art.id&&a.c!=='social'&&(a.c==='note')===(art.c==='note')).slice(0,3))}`}`;
   }else if(q||(cats[h]&&h!=='home')){
     const l=A.filter(a=>q?(a.t+a.s+a.pts.join('')+(a.body||[]).flat().join('')).toLowerCase().includes(q):a.c===h);
     out=`<div class="sec">${q?'검색 결과':cats[h]}</div>${l.length?grid(l):'<p>검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>'}`;
@@ -166,8 +166,12 @@ function render(){
     out=`<a class="hero" href="#${t.id}">${pic(t)}<div><h2>${t.t}</h2><p>${t.s}</p></div></a><div class="sec">추천 기사</div>${grid(news.slice(1,4))}<div class="sec">최신 기사</div>${grid(news.slice(4))}<div class="sec">social</div>${grid(A.filter(a=>a.c==='social'))}<div class="sec">정비 노트</div>${grid(notes)}`;
   }
   $('main').innerHTML=`<div class="fade">${out}</div>`;
+  document.title=art?`${art.t} · Social Korea Journal`:'Social Korea Journal';
   if(art){
-    $('copy').onclick=e=>{const b=e.target;navigator.clipboard.writeText(art.t).then(()=>b.textContent='복사됨 ✓',()=>b.textContent='복사할 수 없음')};
+    const url=location.href.split('#')[0]+'#'+art.id;
+    $('sharebtn').onclick=e=>doShare(art.t,art.s,url,e.currentTarget);
+    $('copylink').onclick=e=>doCopy(url,e.currentTarget,'링크 복사됨 ✓');
+    $('copy').onclick=e=>doCopy(art.t,e.currentTarget,'복사됨 ✓');
     $('big').onclick=e=>{const s=document.querySelector('article'),on=!s.style.fontSize;s.style.fontSize=on?'18px':'';e.target.textContent=on?'글자 원래대로':'글자 크게'};
   }
 }
@@ -179,6 +183,10 @@ $('latest').innerHTML=news.map(side).join('');$('notes').innerHTML=notes.map(sid
 $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
 $('q').oninput=render;
 addEventListener('hashchange',()=>{$('q').value='';render();scrollTo(0,0)});
+const flash=(b,msg)=>{const prev=b.dataset.lbl||(b.dataset.lbl=b.textContent);b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=prev},2000)};
+const doCopy=(txt,b,ok)=>{const fb=()=>{try{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const r=document.execCommand('copy');t.remove();flash(b,r?ok:'복사할 수 없음')}catch(_){flash(b,'복사할 수 없음')}};navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>flash(b,ok),fb):fb()};
+const doShare=(title,text,url,b)=>{if(navigator.share){navigator.share({title,text,url}).catch(err=>{if(err&&err.name!=='AbortError')doCopy(url,b,'링크 복사됨 ✓')})}else{doCopy(url,b,'링크 복사됨 ✓')}};
+$('topshare').onclick=e=>{const h=location.hash.slice(1),a=A.find(x=>x.id===h);doShare(a?a.t:document.title,a?a.s:'Social Korea Journal',location.href,e.currentTarget)};
 $('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
 try{document.documentElement.dataset.theme=localStorage.getItem('theme')||''}catch(e){}
 const start=d=>{$('q').value=d.q||'';render()};
