@@ -172,7 +172,7 @@ const curId=()=>{const r=location.hash.slice(1);if(r)return r==='novel'?'social'
 const shareUrlFor=id=>location.protocol.startsWith('http')?`${location.origin}${ROOT}${id&&id!=='home'?id+'/':''}`:location.href;
 function render(){
   const h=curId(),q=$('q').value.trim().toLowerCase(),art=!q&&A.find(a=>a.id===h);
-  if(!q&&location.protocol.startsWith('http')){const want=art?`${ROOT}${art.id}/`:(cats[h]&&h!=='home'?`${ROOT}#${h}`:ROOT);if(location.pathname+location.hash!==want)history.replaceState(null,'',want)}
+  if(!q&&location.protocol.startsWith('http')){const want=art?`${ROOT}${art.id}/`:(cats[h]&&h!=='home'?`${ROOT}#${h}`:ROOT);if(location.pathname+location.search+location.hash!==want)history.replaceState(null,'',want)}
   $('nav').innerHTML=Object.entries(cats).map(([k,v])=>`<a href="#${k}" class="${!q&&(k===h||art&&art.c===k)?'on':''}">${v}</a>`).join('');
   let out;
   if(art){
